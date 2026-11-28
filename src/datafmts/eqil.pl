@@ -390,13 +390,33 @@ keyseq([key(_, S)|SS], [S|SubRet]) :- keyseq(SS, SubRet).
 vals_as_val([], "").
 vals_as_val([val(0, V)], V) :- !.
 vals_as_val([val(0, "")|VS], V) :- !, vals_as_val(VS, V).
-vals_as_val(VS, V) :-
-    reverse(VS, [val(0, "")|RVS]), !,
-    reverse(RVS, VSS),
-    vals_as_val(VSS, V).
-vals_as_val(VS, V) :-
-    maplist(raw_val, VS, RVS), intercalate(RVS, "\n", V).
-raw_val(val(_, V), V).
+vals_as_val(VS, SV) :-
+    minimum_val_indent(VS, VI),
+    vals_as_val_(VI, VS, RSV),
+    !,
+    string_concat("\n", SV, RSV).
+vals_as_val_(_, [], "").
+vals_as_val_(I, [val(_, "")|VS], SV) :-
+    !,
+    vals_as_val_(I, VS, SSV),
+    string_concat("\n", SSV, SV).
+vals_as_val_(I, [val(N, V)|_VS], _SV) :-
+    I > N,
+    !,
+    format('Val indent ~w is less than first ~w: >~w<~n', [N, I, V]),
+    exit(1).
+vals_as_val_(I, [val(N, V)|VS], SV) :-
+    vals_as_val_(I, VS, SSV),
+    VI is N - I,
+    gen_spaces(VI, SI),
+    string_concat("\n", SI, SII),
+    string_concat(SII, V, IV),
+    string_concat(IV, SSV, SV).
+
+minimum_val_indent([], 60).  % Default maximum indentation
+minimum_val_indent([val(_, "")|VS], VI) :- !, minimum_val_indent(VS, VI).
+minimum_val_indent([val(A, _)|VS], R) :- minimum_val_indent(VS, B),
+                                         R is min(A, B).
 
 
 %% ----------------------------------------------------------------------
