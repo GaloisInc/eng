@@ -391,8 +391,9 @@ vals_as_val([], "").
 vals_as_val([val(0, V)], V) :- !.
 vals_as_val([val(0, "")|VS], V) :- !, vals_as_val(VS, V).
 vals_as_val(VS, SV) :-
-    minimum_val_indent(VS, VI),
-    vals_as_val_(VI, VS, RSV),
+    remove_trailing_blank_lines(VS, VSC),
+    minimum_val_indent(VSC, VI),
+    vals_as_val_(VI, VSC, RSV),
     !,
     string_concat("\n", SV, RSV).
 vals_as_val_(_, [], "").
@@ -412,6 +413,15 @@ vals_as_val_(I, [val(N, V)|VS], SV) :-
     string_concat("\n", SI, SII),
     string_concat(SII, V, IV),
     string_concat(IV, SSV, SV).
+
+remove_trailing_blank_lines(VS, RVS) :-
+    reverse(VS, VSR),
+    remove_initial_blank_lines(VSR, RVSR),
+    reverse(RVSR, RVS).
+
+remove_initial_blank_lines([val(0, "")|VS], RVS) :-
+    remove_initial_blank_lines(VS, RVS).
+remove_initial_blank_lines(VS, VS).
 
 minimum_val_indent([], 60).  % Default maximum indentation
 minimum_val_indent([val(_, "")|VS], VI) :- !, minimum_val_indent(VS, VI).
