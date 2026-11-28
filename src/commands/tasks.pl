@@ -563,10 +563,6 @@ build_task_url(Grp, RmtRepo, PathEnd, URL) :-
             host(RmtHostA),
             path(PathA)
           ].
-build_task_url(Grp, _RmtRepo, _URL) :-
-    eng:eng(tasks, Grp, config, remote, type, "gitlab"),
-    !,
-    fail. % TODO KWQ
 
 
 build_user_fetch_url(Grp, Username, URL) :-
@@ -579,10 +575,6 @@ build_user_fetch_url(Grp, Username, URL) :-
             path('/api/v4/users'),
             search([username=UsernameA])
           ].
-build_user_fetch_url(Grp, _Username, _URL) :-
-    eng:eng(tasks, Grp, config, remote, type, "gitlab"),
-    !,
-    fail. % TODO KWQ
 
 % ----------------------------------------------------------------------
 
