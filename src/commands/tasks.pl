@@ -198,7 +198,9 @@ sync_rmt_tasks(Grp, RmtRepo, Sts) :-
     findall((T,S), sync_task(Grp, RmtRepo, T, S), TskSts),
     findall(T, new_remote_task(Grp, RmtRepo, Tasks, T), NewTasks),
     (NewTasks == 0, !;
-     print_message(information, new_remote_tasks(NewTasks))
+     print_message(information, new_remote_tasks(NewTasks)),
+     print_message(information, how_to_add_new_remotes),
+     true
     ),
     (update_sync_timestamp(Grp), !;
      print_message(warning, unable_to_update_timestamp(Grp))
@@ -210,6 +212,8 @@ sync_rmt_tasks(Grp, RmtRepo, Sts) :-
 prolog:message(new_remote_tasks(Tasks)) -->
     { length(Tasks, N) },
     [ 'There are ~w new remote tasks~n' - [N] ].
+prolog:message(how_to_add_new_remotes) -->
+    [ 'Add these tasks by adding a new entry to a task eng file and set the {remote id}' ].
 prolog:message(unable_to_update_timestamp(Grp)) -->
     [ 'Unable to update EQIL file timestamp for tasks ~w' - [Grp] ].
 
