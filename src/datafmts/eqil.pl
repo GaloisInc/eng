@@ -965,6 +965,7 @@ update_eqilfile(File, Keyseq, NewValue) :-
     read_file_to_string(File, Contents, []),
     parse_eng_eqil(File, Contents, (_, Parsed)),
     (update_keyval(Parsed, Keyseq, NewValue, NewEQIL), !;
+     % Split Keyseq into init KS and final K to add K = NewVal under KS
      reverse(Keyseq, [K|RKS]),
      reverse(RKS, KS),
      insert_new_keyval(Parsed, KS, K, NewValue, NewEQIL)
@@ -972,9 +973,9 @@ update_eqilfile(File, Keyseq, NewValue) :-
     !,
     rewrite_eqilfile(File, NewEQIL).
 
-update_keyval([eqil(K,_)|EQIL], Keyseq, NewVal,
-              [eqil(K, [val(0, NewVal)])|EQIL]) :-
-    match_key(K, Keyseq).
+update_keyval([eqil(K,_)|EQIL], Keyseq, NewVal, [eqil(K, OutVal)|EQIL]) :-
+    match_key(K, Keyseq),
+    prep_value(K, NewVal, OutVal).
 update_keyval([E|EQIL], Keyseq, NewVal, [E|Out]) :-
     update_keyval(EQIL, Keyseq, NewVal, Out).
 
