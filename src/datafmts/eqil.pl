@@ -826,7 +826,7 @@ gen_val_([val(N,V)|VS], StringRep) :-
     gen_val_(VS, SubString),
     ret_val(SubString, S, V, StringRep).
 
-gen_spaces(0, "").
+gen_spaces(0, "") :- !.
 gen_spaces(N, S) :- succ(P, N), gen_spaces(P, Q), string_concat(" ", Q, S).
 
 ret_val(emptystr, S, V, single(R)) :- format(atom(R), "~w~w", [S, V]).
