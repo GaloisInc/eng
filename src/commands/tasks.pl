@@ -99,6 +99,7 @@ tasks_subcmds([list|todo]).
 tasks_help(list, "List all tasks").
 tasks_help(todo, "List tasks not yet completed").
 tasks_help(sync, "Sync tasks with remote").
+tasks_help('remotes?', "Show remote sync systems").
 % tasks_help(info, "Show task information").
 
 :- dynamic exclude_task_status/1.
@@ -106,7 +107,27 @@ tasks_help(sync, "Sync tasks with remote").
 tasks_cmd(_, [list|_Args], 0) :- show_tasks(_) ; true.
 tasks_cmd(_, [todo|_Args], 0) :- assertz(exclude_task_status(done)), show_tasks(_) ; true.
 tasks_cmd(_, [sync|_Args], Sts) :- sync_tasks(Sts); true.
+tasks_cmd(_, ['remotes?'|_Args], Sts) :- show_task_remotes(Sts); true.
 tasks_cmd(_, [Cmd|_], invalid_subcmd(tasks, Cmd)) :- !.
+
+%% ----------------------------------------
+
+show_task_remotes(0) :-
+    findall((G, T, H, R), task_remote_info(G, T, H, R), Rmts),
+    length(Rmts, Count),
+    show_tskrmts(Count, Rmts).
+
+show_tskrmts(Pos, [(Grp, Type, Host, Repo)|Rmts]) :-
+    show_tskrmt(Pos, Grp, Type, Host, Repo),
+    show_tskrmts(0, Rmts).
+show_tskrmts(_, []).
+
+show_tskrmt(0, Grp, Type, Host, Repo) :-
+    !,
+    format('  ~w~t~16|: sync to ~w @ ~w (~w)~n', [ Grp, Repo, Host, Type ]).
+show_tskrmt(Cnt, Grp, Type, Host, Repo) :-
+    format('Task configurations[~w]:~n', [Cnt]),
+    format('  ~w~t~16|: sync to ~w @ ~w (~w)~n', [ Grp, Repo, Host, Type ]).
 
 %% ----------------------------------------
 
