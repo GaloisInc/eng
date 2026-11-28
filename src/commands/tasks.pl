@@ -235,12 +235,12 @@ sync_task(Grp, RmtRepo, TaskID, Sts) :-
     format('sync ~w...~n', [TaskID]),
     (eng:eng(tasks, Grp, TaskID, RID_Key, RemoteID)
     -> sync_known_task(Grp, RmtRepo, TaskID, RemoteID, Sts)
-    ; sync_new_task(Grp, RmtRepo, TaskID, Sts)).
+    ; sync_new_local_task(Grp, RmtRepo, TaskID, Sts)).
 
 
 % ----------------------------------------
 
-sync_new_task(Grp, RmtRepo, TaskID, Sts) :-
+sync_new_local_task(Grp, RmtRepo, TaskID, Sts) :-
     eng:eqil_file(tasks, Grp, TaskID, EQILFile),
     !,
     task_remote_summary(Grp, TaskID, Summary),
@@ -256,7 +256,7 @@ sync_new_task(Grp, RmtRepo, TaskID, Sts) :-
     add_to_eqilfile(EQILFile, [tasks, Grp, TaskID], RID_Key, RemoteID),
     !,
     Sts = 0.
-sync_new_task(Grp, _, TaskID, no_eqil_file_for_task(Grp, TaskID)).
+sync_new_local_task(Grp, _, TaskID, no_eqil_file_for_task(Grp, TaskID)).
 
 prolog:message(no_eqil_file_for_task(Grp, TaskID)) -->
     [ 'No EQIL file found for task ~w ~w' - [Grp, TaskID] ].
