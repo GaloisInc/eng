@@ -844,6 +844,9 @@ ret_val(adj_multi(SubString,multi(MoreSub)), S, V, multi(R)) :-
     format(atom(R), "~w~w~n~w~w", [ S, V, SubString, MoreSub ]).
 %% ret_val(X, S, V, _) :- writeln(ret_val_fail), writeln(X), fail.
 
+% True predicate if the specified Value needs to be emitted as a valblock (using
+% a | first line and consistent indentation to protect against evaluating any
+% sub-keys in the value).
 as_valblock(single(String)) :- string_chars(String, Codes), member('=', Codes).
 as_valblock(multi(String)) :- string_chars(String, Codes), member('=', Codes).
 as_valblock(multi(String)) :-
