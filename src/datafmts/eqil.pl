@@ -940,7 +940,7 @@ gen_lines(ValIndent, FirstLineIndent, [L|LS], [V|VS]) :-
     gen_line(ValIndent, FirstLineIndent, LI, TL, V),
     gen_lines(ValIndent, FirstLineIndent, LS, VS).
 
-gen_line(VI, FLI, LI, L, val(I, L)) :- LI #> FLI, I is (LI - FLI) + VI.
+gen_line(VI, FLI, LI, L, val(I, L)) :- LI #> FLI, !, I is (LI - FLI) + VI.
 gen_line(VI, _, LI, L, val(I, L)) :- I is VI + LI.
 
 get_indent([], 0).
