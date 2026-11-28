@@ -545,10 +545,14 @@ get_remote_task(Grp, RmtRepo, RmtTaskID, Response) :-
 
 % ----------------------------------------
 
+task_remote_info(Grp, Type, Host, Repo) :-
+    eng:eng(tasks, Grp, config, remote, type, Type),
+    eng:eng(tasks, Grp, config, remote, host, Host),
+    eng:eng(tasks, Grp, config, remote, repo, Repo).
+
 build_task_url(Grp, RmtRepo, PathEnd, URL) :-
-    eng:eng(tasks, Grp, config, remote, type, "gitlab"),
+    task_remote_info(Grp, "gitlab", RmtHost, _),
     !,
-    eng:eng(tasks, Grp, config, remote, host, RmtHost),
     split_string(RmtRepo, "/", "", PathParts),
     intercalate(PathParts, "%2F", Project),
     append(["/api", "v4", "projects", Project, "issues"], PathEnd, PathElems),
@@ -566,9 +570,8 @@ build_task_url(Grp, _RmtRepo, _URL) :-
 
 
 build_user_fetch_url(Grp, Username, URL) :-
-    eng:eng(tasks, Grp, config, remote, type, "gitlab"),
+    task_remote_info(Grp, "gitlab", RmtHost, _),
     !,
-    eng:eng(tasks, Grp, config, remote, host, RmtHost),
     atom_string(RmtHostA, RmtHost),
     atom_string(UsernameA, Username),
     URL = [ protocol(https),
@@ -662,9 +665,8 @@ get_remote_notes(Grp, RmtRepo, RemoteID, Notes) :-
 
 % Build URL for notes API endpoint
 build_notes_url(Grp, RmtRepo, RemoteID, URL) :-
-    eng:eng(tasks, Grp, config, remote, type, "gitlab"),
+    task_remote_info(Grp, "gitlab", RmtHost, _),
     !,
-    eng:eng(tasks, Grp, config, remote, host, RmtHost),
     split_string(RmtRepo, "/", "", PathParts),
     intercalate(PathParts, "%2F", Project),
     append(["/api", "v4", "projects", Project, "issues", RemoteID, "notes"],
