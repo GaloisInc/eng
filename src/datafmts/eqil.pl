@@ -387,6 +387,8 @@ keyseq([key(_, S)|SS], [S|SubRet]) :- keyseq(SS, SubRet).
 
 
 % Extract the sequence of values into a single (multi-line) string value.
+vals_as_val([], "").
+vals_as_val([val(0, V)], V) :- !.
 vals_as_val([val(0, "")|VS], V) :- !, vals_as_val(VS, V).
 vals_as_val(VS, V) :-
     reverse(VS, [val(0, "")|RVS]), !,
