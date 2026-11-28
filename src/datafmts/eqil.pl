@@ -935,7 +935,9 @@ prep_value(EQIL_Key, [L|Lines], NL, Val) :-
 gen_lines(_, _, [], []).
 gen_lines(ValIndent, FirstLineIndent, [L|LS], [V|VS]) :-
     line_indent(L, LI),
-    gen_line(ValIndent, FirstLineIndent, LI, L, V),
+    string_concat(P, TL, L),
+    string_length(P, LI),
+    gen_line(ValIndent, FirstLineIndent, LI, TL, V),
     gen_lines(ValIndent, FirstLineIndent, LS, VS).
 
 gen_line(VI, FLI, LI, L, val(I, L)) :- LI #> FLI, I is (LI - FLI) + VI.
