@@ -248,7 +248,7 @@ sync_new_local_task(Grp, RmtRepo, TaskID, Sts) :-
     eng:eqil_file(tasks, Grp, TaskID, EQILFile),
     !,
     task_remote_summary(Grp, TaskID, Summary),
-    task_remote_description(Grp, TaskID, Desc),
+    task_remote_description(Grp, TaskID, none, Desc),
     create_remote_task(Grp, RmtRepo, TaskID, Summary, Desc, RemoteID),
     (task_status(Grp, TaskID, done, _)
     -> format(atom(TIDStr), '~w', [RemoteID]),
@@ -362,24 +362,51 @@ prolog:message(update_summary(Grp, TaskID, RmtInfo, NewSumm)) -->
       [Grp, TaskID, RemoteID, OT, OldSumm, NT, NewSumm ] ].
 
 sync_description(Grp, TaskID, RmtInfo, Pending, Pending) :-
-    task_remote_description(Grp, TaskID, Description),
+    task_remote_description(Grp, TaskID, RmtInfo, Description),
     get_dict(description, RmtInfo, Description),
     !.
 sync_description(Grp, TaskID, RmtInfo, Pending, [description=D|Pending]) :-
-    task_remote_description(Grp, TaskID, D),
+    task_remote_description(Grp, TaskID, RmtInfo, D),
+    set_local_description_if_unset(Grp, TaskID, D),
     print_message(informational, update_description(Grp, TaskID, RmtInfo, D)).
+
+set_local_description_if_unset(Grp, TaskID, ND) :-
+    eng:eng(tasks, Grp, TaskID, description, D),
+    string_trim(D, DT),
+    string_length(DT, 0),
+    !,
+    set_local_description(Grp, TaskID, ND).
+set_local_description_if_unset(Grp, TaskID, _) :-
+    eng:eng(tasks, Grp, TaskID, description, _), !.
+set_local_description_if_unset(Grp, TaskID, ND) :-
+    set_local_description(Grp, TaskID, ND).
+
+set_local_description(Grp, TaskID, D) :-
+    eng:eqil_file(tasks, Grp, TaskID, EQILFile),
+    split_string(D, "∇", "", PD),
+    update_eqilfile(EQILFile, [tasks, Grp, TaskID, description], PD).
 
 task_remote_summary(Grp, TaskID, RmtSummary) :-
     eng:eng(tasks, Grp, TaskID, summary, Summary),
     format(string(RmtSummary), '[~w] ~w', [TaskID, Summary]).
 
-task_remote_description(Grp, TaskID, RmtDesc) :-
+task_remote_description(Grp, TaskID, RmtInfo, RmtDesc) :-
     (eng:eng(tasks, Grp, TaskID, description, LocalDesc), !
-    ; eng:eng(tasks, Grp, TaskID, summary, LocalDesc)),
+    ; task_description_fallback(Grp, TaskID, RmtInfo, LocalDesc)
+    ),
     eng:eqil_file(tasks, Grp, TaskID, FileName),
     file_base_name(FileName, FName),
-    format(string(RmtDesc), "~w~n~n[Task ~w in `~w`]",
+    format(string(RmtDesc), "~w~n~n∇ [Task ~w in `~w`]",
            [ LocalDesc, TaskID, FName ]).
+
+task_description_fallback(Grp, TaskID, none, D) :-
+    !,
+    eng:eng(tasks, Grp, TaskID, summary, D).
+task_description_fallback(_Grp, _TaskID, RmtInfo, D) :-
+    get_dict(description, RmtInfo, RD),
+    split_string(RD, "∇", "", [D|_]).
+task_description_fallback(Grp, TaskID, _, D) :-
+    eng:eng(tasks, Grp, TaskID, summary, D).
 
 prolog:message(update_description(Grp, TaskID, RmtInfo, NewDesc)) -->
     { get_dict(description, RmtInfo, OldDesc),
