@@ -934,14 +934,16 @@ vctl_changes(Context, jj(VCSDir)) :-
     context_subdir(Context, VCSDir, InDir),
     do_exec(Context, 'vcs jj local changes?', [],
             capture([ "jj", "status" ]), [], InDir, Out),
-    \+ member("The working copy has no changes.", Out).
+    \+ member('The working copy has no changes.', Out),
+    format('There are changes according to jj status: ~w~n', [Out]).
 vctl_changes(Context, jj(VCSDir, _)) :-
     context_subdir(Context, VCSDir, InDir),
     do_exec(Context, 'vcs jj unpushed?', [],
             capture([ jj, "log", "-r", "remote_bookmarks().. ~ empty()",
                       "--count" ]),
             [], InDir, Out),
-    Out \= ['0'].
+    Out \= ['0'],
+    format('There are unpushed via jj log: ~w~n', [Out]).
 
 % -------------------- git
 
