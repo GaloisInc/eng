@@ -830,11 +830,16 @@ gen_spaces(0, "").
 gen_spaces(N, S) :- succ(P, N), gen_spaces(P, Q), string_concat(" ", Q, S).
 
 ret_val(emptystr, S, V, single(R)) :- format(atom(R), "~w~w", [S, V]).
+ret_val(emptyline, _, "", single(R)) :- format(atom(R), "~n", []), !.
 ret_val(emptyline, S, V, multi(R)) :- format(atom(R), "~w~w~n", [S, V]).
+ret_val(single(SS), _, "", multi(R)) :- format(atom(R), "~n~w", [SS]), !.
 ret_val(single(SubString), S, V, multi(R)) :-
     format(atom(R), "~w~w~n~w", [ S, V, SubString ]).
+ret_val(multi(SS), _, "", multi(R)) :- format(atom(R), "~n~w", [SS]), !.
 ret_val(multi(SubString), S, V, multi(R)) :-
     format(atom(R), "~w~w~n~w", [ S, V, SubString ]).
+ret_val(adj_multi(SS,multi(MS)), _, "", multi(R)) :-
+    format(atom(R), "~n~w~w", [SS,MS]), !.
 ret_val(adj_multi(SubString,multi(MoreSub)), S, V, multi(R)) :-
     format(atom(R), "~w~w~n~w~w", [ S, V, SubString, MoreSub ]).
 %% ret_val(X, S, V, _) :- writeln(ret_val_fail), writeln(X), fail.
