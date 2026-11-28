@@ -395,17 +395,34 @@ set_local_description_if_unset(Grp, TaskID, ND) :-
     eng:eng(tasks, Grp, TaskID, description, D),
     string_trim(D, DT),
     string_length(DT, 0),
+    % Present but blank
     !,
     set_local_description(Grp, TaskID, ND).
 set_local_description_if_unset(Grp, TaskID, _) :-
-    eng:eng(tasks, Grp, TaskID, description, _), !.
+    eng:eng(tasks, Grp, TaskID, description, _),
+    % Present, so don't set
+    !.
 set_local_description_if_unset(Grp, TaskID, ND) :-
+    eng:eng(tasks, Grp, TaskID, summary, Summ),
+    % Summary is used as description if no description is set.
+    description_without_suffix(ND, NDT),
+    string_trim(Summ, NDT),
+    % The target description matches the summary, so no need for duplication in
+    % the file.
+    !.
+set_local_description_if_unset(Grp, TaskID, ND) :-
+    % All checks passed, go ahead and set it.
     set_local_description(Grp, TaskID, ND).
 
 set_local_description(Grp, TaskID, D) :-
     eng:eqil_file(tasks, Grp, TaskID, EQILFile),
-    split_string(D, "∇", "", PD),
+    description_without_suffix(D, PD),
     update_eqilfile(EQILFile, [tasks, Grp, TaskID, description], PD).
+
+
+description_without_suffix(InpD, OutD) :-
+    split_string(InpD, "∇", "", [PD|_]),
+    string_trim(PD, OutD).
 
 task_remote_summary(Grp, TaskID, RmtSummary) :-
     eng:eng(tasks, Grp, TaskID, summary, Summary),
@@ -425,7 +442,8 @@ task_description_fallback(Grp, TaskID, none, D) :-
     eng:eng(tasks, Grp, TaskID, summary, D).
 task_description_fallback(_Grp, _TaskID, RmtInfo, D) :-
     get_dict(description, RmtInfo, RD),
-    split_string(RD, "∇", "", [D|_]).
+    !,
+    description_without_suffix(RD, D).
 task_description_fallback(Grp, TaskID, _, D) :-
     eng:eng(tasks, Grp, TaskID, summary, D).
 
