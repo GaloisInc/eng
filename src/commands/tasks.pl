@@ -261,6 +261,12 @@ sync_task(Grp, RmtRepo, TaskID, Sts) :-
     (eng:eng(tasks, Grp, TaskID, RID_Key, RemoteID)
     -> sync_known_task(Grp, RmtRepo, TaskID, RemoteID, Sts)
     ; sync_new_local_task(Grp, RmtRepo, TaskID, Sts)).
+sync_task(Grp, RmtRepo, TaskID, Sts) :-
+    remote_id_key(RID_Key),
+    eng:eng(tasks, Grp, TaskID, RID_Key, RemoteID), % sets TaskID
+    \+ eng:eng(tasks, Grp, TaskID, summary, _Summary),
+    format('init from remote ~w...~n', [TaskID]),
+    sync_new_remote_task(Grp, RmtRepo, TaskID, RemoteID, Sts).
 
 
 % ----------------------------------------
@@ -365,6 +371,32 @@ sync_known_task(_Grp, RmtRepo, TaskID, RemoteID, cmd_not_impl(sync_known_task)) 
     format('TBD: resync task ~w with remote ~w at ~w~n', [TaskID, RemoteID, RmtRepo]).
 
 
+sync_new_remote_task(Grp, RmtRepo, TaskID, RemoteID, 0) :-
+    get_remote_task(Grp, RmtRepo, RemoteID, RmtInfo),
+    !,
+    (get_dict(title, RmtInfo, Summary); Summary = "(no summary)"),
+    set_local_summary(Grp, TaskID, Summary),
+    (get_dict(description, RmtInfo, Desc)
+    -> set_local_description(Grp, TaskID, Desc)
+    ; true),
+    (get_dict(state, RmtInfo, RmtSts)
+    -> same_status(Sts, RmtSts)
+    ; Sts = 'open'
+    ),
+    eng:eqil_file(tasks, Grp, TaskID, File),
+    add_to_eqilfile(File, [tasks, Grp, TaskID], status, Sts),
+    sync_assigned(Grp, TaskID, RmtInfo, _RC1, _RC2),
+    sync_labels(Grp, TaskID, RmtInfo, _RC3, _RC4),
+    (sync_notes(Grp, RmtRepo, TaskID, RemoteID)
+    ; print_message(error, note_sync_failure(TaskID, RemoteID))
+    ),
+    !.
+
+sync_summary(Grp, TaskID, RmtInfo, Pending, Pending) :-
+    \+ eng:eng(tasks, Grp, TaskID, summary, _),
+    get_dict(title, RmtInfo, Summary),
+    set_local_summary(Grp, TaskID, Summary),
+    !.
 sync_summary(Grp, TaskID, RmtInfo, Pending, Pending) :-
     task_remote_summary(Grp, TaskID, Summary),
     get_dict(title, RmtInfo, Summary),
@@ -419,6 +451,16 @@ set_local_description(Grp, TaskID, D) :-
     description_without_suffix(D, PD),
     update_eqilfile(EQILFile, [tasks, Grp, TaskID, description], PD).
 
+set_local_summary(Grp, TaskID, S) :-
+    eng:eqil_file(tasks, Grp, TaskID, EQILFile),
+    summary_without_remote_markings(TaskID, S, PS),
+    update_eqilfile(EQILFile, [tasks, Grp, TaskID, summary], PS).
+
+summary_without_remote_markings(TaskID, InpS, OutS) :-
+    format(string(Pfx), '[~w] ', [TaskID]),
+    string_concat(Pfx, OutS, InpS),
+    !.
+summary_without_remote_markings(_, InpS, InpS).
 
 description_without_suffix(InpD, OutD) :-
     split_string(InpD, "∇", "", [PD|_]),
