@@ -276,10 +276,10 @@ prolog:message(endmsgs(Msg, NameList)) -->
 prolog:message(run_cmd_in_context(Cmd, [], Context)) -->
     { context_topdir(Context, TopDir) },
     % NABLA 2207 ∇
-    [ '∇∇∇∇∇∇∇∇ ~w ~w :' - [ TopDir, Cmd ] ].
+    [ '∇∇∇∇∇∇∇∇ "~w" in ~w :' - [ Cmd, TopDir ] ].
 prolog:message(run_cmd_in_context(Cmd, [A|_], Context)) -->
     { context_topdir(Context, TopDir) },
-    [ '∇∇∇∇∇∇∇∇ ~w ~w ~w :' - [ TopDir, Cmd, A ] ].
+    [ '∇∇∇∇∇∇∇∇ "~w ~w" in ~w :' - [ Cmd, A, TopDir ] ].
 
 prolog:message(cmd_not_found(Cmd))  -->
     [ 'Sorry, command "~w" does not exist or is implemented erroneously.'-[Cmd] ].
