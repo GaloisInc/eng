@@ -911,12 +911,15 @@ vctl_pull(_Context, Tool, _Args, 1) :-
 
 
 vctl_subcmd(Context, Op, Args, SubSts) :-
+    context_topdir(Context, TopDir),
+    working_directory(OldDir, TopDir),
     setof((S,D), (eng:key(vctl, subproject, S),
                   vctl_subproj_local_dir(S, D),
                   exists_directory(D)
                  ), SDS),
     !,
-    vctl_subcmd_each(Context, Op, Args, SDS, SubSts).
+    vctl_subcmd_each(Context, Op, Args, SDS, SubSts),
+    working_directory(_, OldDir).
 vctl_subcmd(_, _, _, []).  % setof fails if there is nothing found, fall thru here
 vctl_subcmd_each(_Context, _Op, _Args, [], [0]).
 vctl_subcmd_each(Context, Op, Args, [(S,D)|SDS], [sts(S,Sts)|SubSts]) :-
@@ -1109,10 +1112,13 @@ vctl_subproj_show(Context, VCTool, (Name, IntoDir), IsPresent) :-
 vctl_subproj_clone(Context, VCTool, DepName, CloneSts) :-
     eng:key(vctl, subproject, DepName),
     !,
+    context_topdir(Context, TopDir),
+    working_directory(OldDir, TopDir),
     vctl_subproj_local_dir(DepName, TgtDir),
     file_directory_name(TgtDir, TgtParentDir),
     ensure_context_subdir(Context, TgtParentDir),
-    vctl_subproj_clone_into(Context, VCTool, DepName, TgtDir, CloneSts).
+    vctl_subproj_clone_into(Context, VCTool, DepName, TgtDir, CloneSts),
+    working_directory(_, OldDir).
 vctl_subproj_clone(Context, _, DepName,
                    unknown(subproj_clone, unknown_subproject(EngDir, DepName))) :-
         context_engdir(Context, EngDir).
@@ -1281,9 +1287,14 @@ remove_subproj_if_clean(Context, VCTool, DepName, TgtDir, sts(subproj_rmv, 0)) :
 % ----------------------------------------------------------------------
 
 show_deps_subproj(Context, SubProj, sts(dependencies, subproj_not_cloned(SubProj, TgtDir))) :-
+    context_topdir(Context, TopDir),
+    working_directory(OldDir, TopDir),
     vctl_subproj_local_dir(SubProj, TgtDir),
-    \+ exists_context_subdir(Context, TgtDir).
+    \+ exists_context_subdir(Context, TgtDir),
+    working_directory(_, OldDir).
 show_deps_subproj(Context, SubProj, sts(dependencies, 0)) :-
+    context_topdir(Context, TopDir),
+    working_directory(OldDir, TopDir),
     vctl_subproj_local_dir(SubProj, TgtDir),
     get_dependency_checker(Context, TgtDir, _Name, DepChecker),
     findall(K, mk_subdep(Context, SubProj, DepChecker, K), KnownSubs),
@@ -1294,7 +1305,8 @@ show_deps_subproj(Context, SubProj, sts(dependencies, 0)) :-
     !,
     maplist(checksub_entry, DepEntries, Deps),
     length(Deps, NDeps),
-    format('~w Local Dependencies: ~w~nTotal = ~w~n', [SubProj, Deps, NDeps]).
+    format('~w Local Dependencies: ~w~nTotal = ~w~n', [SubProj, Deps, NDeps]),
+    working_directory(_, OldDir).
 
 mk_subdep(Context, E, C, R) :-
     eng:key(vctl, subproject, K),

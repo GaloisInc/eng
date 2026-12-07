@@ -73,7 +73,10 @@ vctl_subproj_context_has_engfiles(Context) :-
     context_topdir(Context, SPDir),
     has_engfiles(SPDir, _).
 
-% Get the local directory to use for a subproject.
+% Get the local directory to use for a subproject.  Note that these results are
+% all *relative* to the TopDir for the specific EngDir containing the
+% specification.
+
 vctl_subproj_local_dir(Name, LclDir) :-
     eng:eng(vctl, subproject, Name, into, LclDir), !.
 vctl_subproj_local_dir(Name, LclDir) :-
