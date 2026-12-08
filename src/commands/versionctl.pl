@@ -89,7 +89,7 @@ vctl_help(Info) :-
 |
 | The known post clone operations are:
 |
-|    * write_cabal_project -- rewrites the cabal.project file in the {TopDir}
+|    * write_cabal_project -- rewrites the cabal.project file in the top directory
 |                             to specify either the local directory or the
 |                             remote source_repository as the source for that
 |                             component.
@@ -121,7 +121,7 @@ vctl_help(Info) :-
 | -----------------------------
 |
 | When "write_cabal_project" is specified in the "vctl.post_clone" configuration
-| the cabal.project file in the {TopDir} is updated.  The optional
+| the cabal.project file in the top directory is updated.  The optional
 | "cabal_project" section can specify additional configuration information
 | to use when managing the cabal.project file:
 |
