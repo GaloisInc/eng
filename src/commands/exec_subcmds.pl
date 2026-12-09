@@ -172,10 +172,28 @@ in_nix_shell_with(Context, Pkgs, ExecCmds, UpdExecCmds) :-
     append(PkgSplit, AllPkgs),
     maplist(string_trim, AllPkgs, JustPkgs),
     intercalate(JustPkgs, " ", PkgArgs),
+    escape_singlequotes_in_all(ExecCmds, SafeExecCmds),
     maplist([E,O]>>format(atom(O), "~w shell ~w --command bash -c '~w'",
-                          [ Path, PkgArgs, E ]), ExecCmds, UpdExecCmds).
+                          [ Path, PkgArgs, E ]), SafeExecCmds, UpdExecCmds).
 in_nix_shell_with(_, _, ExecCmds, ExecCmds). % no nix tool available
 
+
+escape_singlequotes_in_all([S|SS], [R|RS]) :-
+    escape_singlequotes(S, R),
+    escape_singlequotes_in_all(SS, RS).
+escape_singlequotes_in_all([], []).
+escape_singlequotes(Inp, Out) :-
+    split_string(Inp, "'", "", L),
+    squote_reassemble(L, Out).
+squote_reassemble([], "").
+squote_reassemble([Single], Single) :- !.
+squote_reassemble([Head|Tail], Out) :-
+    squote_reassemble(Tail, Rest),
+    string_codes(Head, HeadC),
+    %% append([HeadC, [92, 39]], H1),  % backslash, single-quote
+    append([HeadC, [39, 92, 39, 39]], H1),  % single-quote, backslash, single-quote, single-quote
+    string_codes(H1S, H1),
+    string_concat(H1S, Rest, Out).
 
 exe_lookup(ExeName, ExePath) :-
     absolute_file_name(ExeName, Path, [access(execute), file_errors(fail)]),
