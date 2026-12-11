@@ -40,7 +40,7 @@ tasks_help(Info) :-
 |           description = FULL DESCRIPTION OF THE TASK
 |           [priority = N]
 |           [type = TASK TYPE]
-|           [area = TASK AREA]
+|           [area = TASK AREA [, AREA...]]
 |           [severity = TASK SEVERITY]
 |           [visibility = internal]
 |           [effort = TASK EFFORT]
@@ -343,10 +343,11 @@ task_type_labels(Grp, TaskID, [TypeLabel]) :-
     safe_label(TaskType, TypeLabel).
 task_type_labels(_, _, []).
 
-task_area_labels(Grp, TaskID, [AreaLabel]) :-
+task_area_labels(Grp, TaskID, AreaLabels) :-
     eng:eng(tasks, Grp, TaskID, area, Areas),
     !,
-    safe_label(Areas, AreaLabel).
+    split_string(Areas, ",", " ", AreaWrds),
+    maplist(safe_label, AreaWrds, AreaLabels).
 task_area_labels(_, _, []).
 
 safe_label(Input, Label) :-
