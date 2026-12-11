@@ -60,8 +60,10 @@ tasks_help(Info) :-
 |
 |   priority -- N is a value from 1 to 10, with 10 being "lower" priority
 |   type -- one of: bug, feature enhancement, documentation, devops, design
+|           Defaults to the grouplabel.  Note that if syncing to gitlab,
+|           only the last label beginning with type:: is applied.
 |   area -- a functional area within the project that helps indicate where
-|           the focus of the task work will be or what it will affect
+|           the focus of the task work will be or what it will affect.
 |   severity -- low, medium, high, or a value 1-10 with 10 being highest
 |   effort -- easy, moderate, difficult, or a numeric value with optional
 |             units (recommended: h/hrs d/days, or w/wks).
@@ -317,7 +319,7 @@ create_remote_task(Grp, RmtRepo, TaskID, Summary, Desc, RmtTaskID) :-
 labels_string(Grp, TaskID, Labels) :-
     eng:eng(tasks, Grp, config, remote, labels, GroupLabels),
     !,
-    split_string(GroupLabels, ",", " ", GrpWrds),
+    split_string(GroupLabels, ", ", " ", GrpWrds),
     maplist(safe_label, GrpWrds, GrpLabels),
     task_type_labels(Grp, TaskID, TypeLabels),
     task_area_labels(Grp, TaskID, AreaLabels),
@@ -346,7 +348,7 @@ task_type_labels(_, _, []).
 task_area_labels(Grp, TaskID, AreaLabels) :-
     eng:eng(tasks, Grp, TaskID, area, Areas),
     !,
-    split_string(Areas, ",", " ", AreaWrds),
+    split_string(Areas, ", ", " ", AreaWrds),
     maplist(safe_label, AreaWrds, AreaLabels).
 task_area_labels(_, _, []).
 
@@ -596,7 +598,7 @@ prolog:message(user_unknown_on_rmt(Username)) -->
 sync_labels(Grp, TaskID, RmtInfo, Pending, Pending) :-
     labels_string(Grp, TaskID, Labels),
     % Labels is a comma (and space) separated string, but the return from the
-    % remote is a JSON list, so connvert the string to a similar list for
+    % remote is a JSON list, so convert the string to a similar list for
     % comparison.
     split_string(Labels, ",", ", ", LabelList),
     % Sort both lists for a stable comparison
