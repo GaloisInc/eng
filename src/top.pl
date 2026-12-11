@@ -240,10 +240,18 @@ top_conpar_context((Context, _), Context) :- context_reltip(Context, '<here>').
 get_dep_checker(Context, (SubContext, SP),
                 pdi(SubContext, SP, MyName, DepChecker)) :-
     context_reltip(SubContext, ConSubDir),
-    get_dependency_checker(Context, ConSubDir, MyName, DepChecker).
+    get_dependency_checker(Context, ConSubDir, MyName, DepChecker),
+    !.
+get_dep_checker(_Context, (SubContext, SP), pdi(SubContext, SP, MyName, none)) :-
+    % No dependency information is available for this subproject (e.g. it has
+    % no .cabal file): use its directory name and let sort_subprojects place it
+    % alphabetically rather than failing the ordering (which would drop the
+    % top-level project).
+    context_reltip(SubContext, ConSubDir),
+    file_base_name(ConSubDir, MyName).
 
 getname(pdi(_, _, Name, _), Name).
-getchecker(pdi(_, _, _, Checker), Checker).
+getchecker(pdi(_, _, _, Checker), Checker) :- Checker \= none.
 
 restore_and_append([], L, [L]).
 restore_and_append([pdi(SC, SP, _, _)|PS], L, [(SC, SP)|SPS]) :-
