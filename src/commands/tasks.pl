@@ -325,13 +325,36 @@ labels_string(Grp, TaskID, Labels) :-
     task_area_labels(Grp, TaskID, AreaLabels),
     task_group_label(Grp, GrpLabel),
     append([[GrpLabel], GrpLabels, TypeLabels, AreaLabels], AllLabels),
-    intercalate(AllLabels, ", ", Labels).
+    cleanup_labels(AllLabels, CleanedLabels),
+    intercalate(CleanedLabels, ", ", Labels).
 labels_string(Grp, TaskID, Labels) :-
     task_group_label(Grp, GrpLabel),
     task_type_labels(Grp, TaskID, TypeLabels),
     task_area_labels(Grp, TaskID, AreaLabels),
     append([[GrpLabel], TypeLabels, AreaLabels], AllLabels),
-    intercalate(AllLabels, ", ", Labels).
+    cleanup_labels(AllLabels, CleanedLabels),
+    intercalate(CleanedLabels, ", ", Labels).
+
+cleanup_labels([], []).
+cleanup_labels([L|LS], C) :-
+    % Process labels right to left.
+    cleanup_labels(LS, LSC),
+    add_label(L, LSC, C).
+
+add_label(L, LS, LS) :- member(L, LS), !.  % No duplicates.
+add_label(L, LS, LS) :-
+    % Only rightmost of type:: label (if multiple and syncing to gitlab, it will
+    % only pay attention to the rightmost, but sync will eternally show changes
+    % as it tries to set both).
+    string_concat("type::", _, L),
+    member(O, LS),
+    string_concat("type::", _, O),
+    !.
+add_label(L, LS, LS) :-
+    string_trim(L, LT),
+    string_length(LT, 0), % remove blanks
+    !.
+add_label(L, LS, [L|LS]).
 
 task_group_label(Grp, GrpLabel) :-
     eng:eng(tasks, Grp, config, remote, grouplabel, GrpL),
