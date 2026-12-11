@@ -58,6 +58,36 @@ test(multiple_key_val, [nondet]) :-
     assertion(eng:eng('another key', "another value")),
     revert_assert_eng.
 
+test(multiple_key_val_no_space, [nondet]) :-
+    Inp = {|string||
+|
+| key= value
+| key2 =value2
+|
+| another key=another value
+|},
+    Out = {|string||
+|
+| key = value
+| key2 = value2
+|
+| another key = another value
+|},
+    Parsed = [ eqil([key(0, "key")], [val(0, "value")]),
+               eqil([key(0, "key2")], [val(0, "value2"), val(0, "")]),
+               eqil([key(0, "another key")], [val(0, "another value")])
+             ],
+    check(Inp, Parsed, Out, Parsed, Result),
+    revert_assert_eng,
+    assert_eqil(Result, _),
+    assertion(eng:key(key)),
+    assertion(eng:eng(key, "value")),
+    assertion(eng:key(key2)),
+    assertion(eng:eng(key2, "value2")),
+    assertion(eng:key('another key')),
+    assertion(eng:eng('another key', "another value")),
+    revert_assert_eng.
+
 
 test(key_only, [nondet]) :-
     Inp = {|string||

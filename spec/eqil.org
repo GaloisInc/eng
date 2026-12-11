@@ -6,7 +6,8 @@ The EQIL format is a very simple key/value configuration specification format
  * All specifications are of the form "key = value".  Any line containing an
    equals sign will be identified as a key on the left of the equals and a value
    on the right of the equals (only the first equals sign on a line is
-   significant).
+   significant).  The equals sign does not need to be separated by whitespace
+   on either side.
 
  * Indentation of keys is significant: keys can be nested via indentation.
 
