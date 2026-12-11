@@ -34,6 +34,7 @@ tasks_help(Info) :-
 |           [name = GroupName]
 |           [priorities = 1 2 3 4 5 6 7 8 9 10]
 |           [remote = SEE_BELOW]
+|           [grouplabel = MAIN-LABEL-FOR-THIS-GROUP]
 |         taskID =
 |           summary = ONE-LINE SUMMARY
 |           description = FULL DESCRIPTION OF THE TASK
@@ -320,15 +321,21 @@ labels_string(Grp, TaskID, Labels) :-
     maplist(safe_label, GrpWrds, GrpLabels),
     task_type_labels(Grp, TaskID, TypeLabels),
     task_area_labels(Grp, TaskID, AreaLabels),
-    safe_label(Grp, GrpLabel),
+    task_group_label(Grp, GrpLabel),
     append([[GrpLabel], GrpLabels, TypeLabels, AreaLabels], AllLabels),
     intercalate(AllLabels, ", ", Labels).
 labels_string(Grp, TaskID, Labels) :-
-    safe_label(Grp, GrpLabel),
+    task_group_label(Grp, GrpLabel),
     task_type_labels(Grp, TaskID, TypeLabels),
     task_area_labels(Grp, TaskID, AreaLabels),
     append([[GrpLabel], TypeLabels, AreaLabels], AllLabels),
     intercalate(AllLabels, ", ", Labels).
+
+task_group_label(Grp, GrpLabel) :-
+    eng:eng(tasks, Grp, config, remote, grouplabel, GrpL),
+    !,
+    safe_label(GrpL, GrpLabel).
+task_group_label(Grp, GrpLabel) :- safe_label(Grp, GrpLabel).
 
 task_type_labels(Grp, TaskID, [TypeLabel]) :-
     eng:eng(tasks, Grp, TaskID, type, TaskType),
