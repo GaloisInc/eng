@@ -10,6 +10,8 @@ dev =
         exec = swipl --goal=main -o eng -c src/top.pl
         # = Can use --emulator=swipl, but that has immediate effect. =#
         in dir = {TopDir}
+        nix shell pkgs =
+          nixpkgs#swi-prolog
 
     fret_fetch
       Fetches/updates fret semantics file from github
@@ -41,6 +43,8 @@ dev =
         EXE:prolog tests =
           exec = swipl -t test_all src/test.pl
           in dir = {TopDir}
+          nix shell pkgs =
+            nixpkgs#swi-prolog
         EXE:lando =
           exec =
             ./eng doc lando {Input}
@@ -82,6 +86,8 @@ run =
       Runs the project main application in debug mode =
         exec =
           swipl -t main src/top.pl {Args}
+        nix shell pkgs =
+          nixpkgs#swi-prolog
 
     srcfind =
       Search eng sources for specified regex
@@ -90,6 +96,8 @@ run =
     cmp_fret_json =
       Compare two FRET JSON export files
         exec = swipl -t compare test/cmp_fret_json.pl {Args}
+      nix shell pkgs =
+        nixpkgs#swi-prolog
 
 doc
   eng_tool
