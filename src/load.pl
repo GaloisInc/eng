@@ -312,7 +312,7 @@ ingest_file(Verbosity, File, ParseResult) :-
     file_base_name(File, Name), \+ string_chars(Name, ['.'|_]),
     % Read the file, parse it, and assert the facts in the file for predicate use
     % elsewhere.
-    read_file_to_string(File, Contents, []),
+    read_file_to_string(File, Contents, [encoding(utf8)]),
     print_message(Verbosity, reading_eng_file(File)),
     parse_eng_eqil(File, Contents, Parsed),
     ( Parsed = (_, PEQil), normalize_eqil(PEQil, Normalized), !,
@@ -324,7 +324,7 @@ reprocess_eng_file(File, Updated_EQIL, Parsed) :-
     !,
     emit_eqil(Updated_EQIL, OutText),
     string_concat(File, ".new", NewFile),
-    open(NewFile, write, Out, [create([read, write]), type(text)]),
+    open(NewFile, write, Out, [create([read, write]), type(text), encoding(utf8)]),
     format(Out, '~w~n', [OutText]),
     close(Out),
     rename_file(NewFile, File),
