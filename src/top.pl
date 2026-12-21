@@ -14,6 +14,7 @@ run_eng_cmd :-
 
 setup_env :-
     current_prolog_flag(tty_control, true), !,
+    set_prolog_flag(encoding, utf8),
     set_prolog_flag(color_term, true).
 setup_env.
 
