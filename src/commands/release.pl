@@ -195,4 +195,4 @@ prolog:message(tasks_not_in_release_notes(D, V)) -->
       'mentioned in the release notes in ~w:' - [D]
     ].
 prolog:message(task_done_for_release(_V, T, D, W)) -->
-    [ '  ~w task ~w - ~w' - [W, T, D] ].
+    [ '  - (~w) task ~w - ~w' - [W, T, D] ].
